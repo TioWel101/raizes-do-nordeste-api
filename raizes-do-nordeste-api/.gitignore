@@ -1,0 +1,12 @@
+# Local environment secrets
+.env
+
+# Maven build output
+target/
+
+# IDE configuration
+.idea/
+.vscode/
+
+# Logs
+*.log
