@@ -1,4 +1,3 @@
-
 package br.com.raizes.entity;
 
 import java.time.LocalDateTime;

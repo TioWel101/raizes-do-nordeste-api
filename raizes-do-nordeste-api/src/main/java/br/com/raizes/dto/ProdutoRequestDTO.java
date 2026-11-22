@@ -1,4 +1,3 @@
-
 package br.com.raizes.dto;
 
 import jakarta.validation.constraints.NotBlank;
