@@ -1,4 +1,3 @@
-
 package br.com.raizes.config;
 
 import java.util.Base64;
@@ -20,6 +19,8 @@ import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 
 @Configuration
 public class SecurityConfig {
@@ -30,18 +31,37 @@ public class SecurityConfig {
     }
 
     @Bean
-public AuthenticationManager authenticationManager(
+    public AuthenticationManager authenticationManager(
         AuthenticationConfiguration configuration)
         throws Exception {
 
-    return configuration.getAuthenticationManager();
+            return configuration.getAuthenticationManager();
     }
+
+    @Bean
+    public JwtAuthenticationConverter jwtAuthenticationConverter() {
+
+    JwtGrantedAuthoritiesConverter authoritiesConverter =
+            new JwtGrantedAuthoritiesConverter();
+
+    authoritiesConverter.setAuthoritiesClaimName("roles");
+    authoritiesConverter.setAuthorityPrefix("");
+
+    JwtAuthenticationConverter jwtConverter =
+            new JwtAuthenticationConverter();
+
+    jwtConverter.setJwtGrantedAuthoritiesConverter(
+            authoritiesConverter
+    );
+
+    return jwtConverter;
+}
 
     @Bean
     public JwtDecoder jwtDecoder(
             @Value("${jwt.secret}") String secret) {
 
-        byte[] keyBytes = Base64.getDecoder().decode(secret);
+            byte[] keyBytes = Base64.getDecoder().decode(secret);
 
         if (keyBytes.length < 32) {
             throw new IllegalArgumentException(
@@ -60,32 +80,53 @@ public AuthenticationManager authenticationManager(
                 .build();
     }
 
+    
     @Bean
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http) throws Exception {
+        HttpSecurity http,
+        JwtAuthenticationConverter jwtAuthenticationConverter)
+        throws Exception {
 
-        http
-            .csrf(csrf -> csrf.disable())
+    http
+        .csrf(csrf -> csrf.disable())
 
-            .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+        .sessionManagement(session -> session
+            .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+        )
+
+        .authorizeHttpRequests(auth -> auth
+
+            .requestMatchers(
+                "/api/v1/health",
+                "/api/v1/auth/login"
+            ).permitAll()
+
+            .requestMatchers(
+                org.springframework.http.HttpMethod.GET,
+                "/api/v1/categorias",
+                "/api/v1/categorias/**",
+                "/api/v1/produtos",
+                "/api/v1/produtos/**"
+            ).permitAll()
+
+            .requestMatchers(
+                "/api/v1/categorias/**",
+                "/api/v1/produtos/**"
+            ).hasRole("ADMINISTRADOR")
+
+            .anyRequest().authenticated()
+        )
+
+        .oauth2ResourceServer(oauth2 -> oauth2
+            .jwt(jwt -> jwt
+                .jwtAuthenticationConverter(jwtAuthenticationConverter)
             )
+        )
 
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers(
-                    "/api/v1/health",
-                    "/api/v1/auth/**"
-                ).permitAll()
-                .anyRequest().authenticated()
-            )
+        .formLogin(form -> form.disable())
+        .httpBasic(basic -> basic.disable());
 
-            .oauth2ResourceServer(oauth2 -> oauth2
-                .jwt(Customizer.withDefaults())
-            )
-
-            .formLogin(form -> form.disable())
-            .httpBasic(basic -> basic.disable());
-
-        return http.build();
+    return http.build();
     }
+
 }
