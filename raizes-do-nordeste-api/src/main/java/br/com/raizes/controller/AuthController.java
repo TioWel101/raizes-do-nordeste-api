@@ -26,8 +26,8 @@ public class AuthController {
     public ResponseEntity<LoginResponseDTO> login(
             @Valid @RequestBody LoginRequestDTO dados) {
 
-        LoginResponseDTO resposta = authService.login(dados);
+        LoginResponseDTO response = authService.login(dados);
 
-        return ResponseEntity.ok(resposta);
+        return ResponseEntity.ok(response);
     }
 }
