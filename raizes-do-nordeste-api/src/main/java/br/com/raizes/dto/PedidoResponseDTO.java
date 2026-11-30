@@ -22,6 +22,40 @@ public record PedidoResponseDTO(
         String observacao,
         LocalDateTime dataPedido,
         LocalDateTime dataAtualizacao,
-        List<ItemPedidoResponseDTO> itens
+        List<ItemPedidoResponseDTO> itens,
+        EnderecoPedidoResponseDTO enderecoEntrega
 ) {
+
+    public PedidoResponseDTO(
+            Long id,
+            String codigo,
+            Long unidadeId,
+            Long usuarioId,
+            CanalPedido canalPedido,
+            ModalidadeAtendimento modalidadeAtendimento,
+            StatusPedido status,
+            BigDecimal valorSubtotal,
+            BigDecimal valorDesconto,
+            BigDecimal valorTotal,
+            String observacao,
+            LocalDateTime dataPedido,
+            LocalDateTime dataAtualizacao,
+            List<ItemPedidoResponseDTO> itens) {
+        this(
+                id,
+                codigo,
+                unidadeId,
+                usuarioId,
+                canalPedido,
+                modalidadeAtendimento,
+                status,
+                valorSubtotal,
+                valorDesconto,
+                valorTotal,
+                observacao,
+                dataPedido,
+                dataAtualizacao,
+                itens,
+                null);
+    }
 }

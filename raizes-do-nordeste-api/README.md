@@ -5,7 +5,7 @@ Raízes do Nordeste API is the centralized backend management system for a unive
 ## Prerequisites
 
 - Windows
-- Java 21
+- Java 25 (LTS)
 - Maven
 - Docker Desktop
 - Spring Boot 3 (for the application implementation)

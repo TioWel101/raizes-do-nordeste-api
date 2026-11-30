@@ -7,14 +7,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.raizes.dto.CriarPedidoRequestDTO;
+import br.com.raizes.dto.EnderecoPedidoResponseDTO;
 import br.com.raizes.dto.ItemPedidoRequestDTO;
 import br.com.raizes.dto.ItemPedidoResponseDTO;
 import br.com.raizes.dto.PedidoResponseDTO;
 import br.com.raizes.entity.ItemPedido;
+import br.com.raizes.entity.EnderecoPedido;
+import br.com.raizes.entity.EnderecoUsuario;
+import br.com.raizes.entity.LogAuditoria.Acao;
 import br.com.raizes.entity.Pedido;
 import br.com.raizes.entity.PrecoProduto;
 import br.com.raizes.entity.Produto;
@@ -40,6 +45,9 @@ public class PedidoService {
     private final UsuarioRepository usuarioRepository;
     private final UsuarioUnidadeRepository usuarioUnidadeRepository;
     private final EstoqueService estoqueService;
+    private final EnderecoService enderecoService;
+    private final PromocaoService promocaoService;
+    private final AuditoriaService auditoriaService;
 
     public PedidoService(
             PedidoRepository pedidoRepository,
@@ -48,7 +56,10 @@ public class PedidoService {
             UnidadeRepository unidadeRepository,
             UsuarioRepository usuarioRepository,
             UsuarioUnidadeRepository usuarioUnidadeRepository,
-            EstoqueService estoqueService) {
+            EstoqueService estoqueService,
+            EnderecoService enderecoService,
+            PromocaoService promocaoService,
+            AuditoriaService auditoriaService) {
         this.pedidoRepository = pedidoRepository;
         this.produtoRepository = produtoRepository;
         this.precoProdutoRepository = precoProdutoRepository;
@@ -56,10 +67,14 @@ public class PedidoService {
         this.usuarioRepository = usuarioRepository;
         this.usuarioUnidadeRepository = usuarioUnidadeRepository;
         this.estoqueService = estoqueService;
+        this.enderecoService = enderecoService;
+        this.promocaoService = promocaoService;
+        this.auditoriaService = auditoriaService;
     }
 
     @Transactional
     public PedidoResponseDTO criar(CriarPedidoRequestDTO dados) {
+        validarDescontoManual(dados.valorDesconto());
         Usuario usuario = usuarioAutenticado();
         Unidade unidade = unidadeRepository.findById(dados.unidadeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Unidade não encontrada."));
@@ -68,7 +83,17 @@ public class PedidoService {
             throw new BusinessRuleException("A unidade está inativa.");
         }
 
-        validarAcessoAdministrativoOuUnidade(usuario, unidade.getId());
+        validarAcessoCriacaoPedido(usuario, unidade.getId());
+        EnderecoUsuario enderecoEntrega = null;
+        if (dados.modalidadeAtendimento()
+                == Pedido.ModalidadeAtendimento.DELIVERY) {
+            if (dados.enderecoId() == null) {
+                throw new BusinessRuleException(
+                        "Pedidos na modalidade DELIVERY exigem um endereço.");
+            }
+            enderecoEntrega = enderecoService.buscarEnderecoParaEntrega(
+                    dados.enderecoId(), usuario.getId());
+        }
 
         Map<Long, ItemPedidoRequestDTO> itensAgrupados = agruparItens(dados.itens());
         Pedido pedido = new Pedido();
@@ -82,6 +107,7 @@ public class PedidoService {
 
         LocalDateTime momento = LocalDateTime.now();
         BigDecimal subtotal = BigDecimal.ZERO;
+        Map<Long, BigDecimal> subtotalPorProduto = new LinkedHashMap<>();
 
         for (ItemPedidoRequestDTO itemDto : itensAgrupados.values()) {
             Produto produto = produtoRepository.findById(itemDto.produtoId())
@@ -97,13 +123,6 @@ public class PedidoService {
                     .orElseThrow(() -> new BusinessRuleException(
                             "Não existe preço vigente para o produto: " + produto.getNome()));
 
-            estoqueService.reservarEstoque(
-                    unidade.getId(),
-                    produto.getId(),
-                    itemDto.quantidade(),
-                    usuario.getId(),
-                    "Reserva para pedido " + pedido.getCodigo());
-
             BigDecimal precoUnitario = preco.getValor().setScale(2);
             ItemPedido item = new ItemPedido();
             item.setProduto(produto);
@@ -111,25 +130,70 @@ public class PedidoService {
             item.setPrecoUnitario(precoUnitario);
             item.setObservacao(itemDto.observacao());
             pedido.adicionarItem(item);
-            subtotal = subtotal.add(precoUnitario.multiply(
-                    BigDecimal.valueOf(itemDto.quantidade())));
+            BigDecimal subtotalProduto = precoUnitario.multiply(
+                    BigDecimal.valueOf(itemDto.quantidade()));
+            subtotal = subtotal.add(subtotalProduto);
+            subtotalPorProduto.merge(produto.getId(), subtotalProduto, BigDecimal::add);
         }
 
-        BigDecimal desconto = dados.valorDesconto() == null
-                ? BigDecimal.ZERO
-                : dados.valorDesconto().setScale(2);
-
-        if (desconto.compareTo(subtotal) > 0) {
+        BigDecimal subtotalFinal = subtotal.setScale(2);
+        if (subtotalFinal.signum() <= 0) {
             throw new BusinessRuleException(
-                    "O desconto não pode ser maior que o subtotal do pedido.");
+                    "O valor do pedido deve ser maior que zero.");
         }
 
-        pedido.setValorSubtotal(subtotal.setScale(2));
+        BigDecimal desconto = dados.promocaoId() == null
+                ? BigDecimal.ZERO.setScale(2)
+                : promocaoService.calcularDesconto(
+                        dados.promocaoId(), subtotalPorProduto);
+        if (desconto.signum() < 0 || desconto.compareTo(subtotalFinal) > 0) {
+            throw new BusinessRuleException(
+                    "O desconto calculado não pode ser superior ao subtotal.");
+        }
+        BigDecimal total = subtotalFinal.subtract(desconto).setScale(2);
+        if (total.signum() <= 0) {
+            throw new BusinessRuleException(
+                    "O valor do pedido deve ser maior que zero.");
+        }
+
+        pedido.setValorSubtotal(subtotalFinal);
         pedido.setValorDesconto(desconto);
-        pedido.setValorTotal(subtotal.subtract(desconto).setScale(2));
+        pedido.setValorTotal(total);
+
+        for (ItemPedidoRequestDTO itemDto : itensAgrupados.values()) {
+            estoqueService.reservarParaPedido(
+                    unidade.getId(),
+                    itemDto.produtoId(),
+                    itemDto.quantidade(),
+                    usuario.getId(),
+                    "Reserva para pedido " + pedido.getCodigo());
+        }
 
         Pedido salvo = pedidoRepository.save(pedido);
+        if (enderecoEntrega != null) {
+            enderecoService.criarSnapshotDoPedido(salvo, enderecoEntrega);
+        }
+        Map<String, Object> dadosAuditados = new LinkedHashMap<>();
+        dadosAuditados.put("status", salvo.getStatus().name());
+        dadosAuditados.put("valorTotal", salvo.getValorTotal());
+        if (dados.promocaoId() != null) {
+            dadosAuditados.put("promocaoId", dados.promocaoId());
+        }
+        auditoriaService.registrar(
+                Acao.INSERT,
+                "Pedido",
+                salvo.getId(),
+                unidade.getId(),
+                null,
+                dadosAuditados);
         return paraResponse(salvo);
+    }
+
+    private void validarDescontoManual(BigDecimal descontoInformado) {
+        if (descontoInformado != null && descontoInformado.signum() != 0) {
+            throw new BusinessRuleException(
+                    "O valor do desconto é calculado exclusivamente pelo servidor.");
+        }
     }
 
     @Transactional(readOnly = true)
@@ -152,9 +216,9 @@ public class PedidoService {
     @Transactional(readOnly = true)
     public List<PedidoResponseDTO> listarPorUnidade(Long unidadeId) {
         Usuario usuario = usuarioAutenticado();
+        validarAcessoListagemPorUnidade(usuario, unidadeId);
         unidadeRepository.findById(unidadeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Unidade não encontrada."));
-        validarAcessoAdministrativoOuUnidade(usuario, unidadeId);
         return pedidoRepository.findByUnidadeIdOrderByDataPedidoDesc(unidadeId)
                 .stream()
                 .map(this::paraResponse)
@@ -195,10 +259,14 @@ public class PedidoService {
         if (pedido.getUsuario().getId().equals(usuario.getId())) {
             return;
         }
-        validarAcessoAdministrativoOuUnidade(usuario, pedido.getUnidade().getId());
+        if (SecurityPrincipal.temPerfil("CLIENTE")) {
+            throw new AccessDeniedException(
+                    "Clientes só podem consultar os próprios pedidos.");
+        }
+        validarAcessoLeituraPorUnidade(usuario, pedido.getUnidade().getId());
     }
 
-    private void validarAcessoAdministrativoOuUnidade(
+    private void validarAcessoCriacaoPedido(
             Usuario usuario,
             Long unidadeId) {
         if (SecurityPrincipal.temPerfil("ADMINISTRADOR")) {
@@ -221,6 +289,39 @@ public class PedidoService {
         }
 
         throw new org.springframework.security.access.AccessDeniedException(
+                "Usuário não possui perfil autorizado.");
+    }
+
+    private void validarAcessoListagemPorUnidade(
+            Usuario usuario,
+            Long unidadeId) {
+        if (SecurityPrincipal.temPerfil("ADMINISTRADOR")) {
+            return;
+        }
+        if (SecurityPrincipal.temPerfil("CLIENTE")) {
+            throw new AccessDeniedException(
+                    "Clientes só podem consultar os próprios pedidos.");
+        }
+        validarAcessoLeituraPorUnidade(usuario, unidadeId);
+    }
+
+    private void validarAcessoLeituraPorUnidade(
+            Usuario usuario,
+            Long unidadeId) {
+        if (SecurityPrincipal.temPerfil("ADMINISTRADOR")) {
+            return;
+        }
+        if (SecurityPrincipal.temPerfil("GERENTE")
+                || SecurityPrincipal.temPerfil("ATENDENTE")
+                || SecurityPrincipal.temPerfil("COZINHA")) {
+            if (!usuarioUnidadeRepository.existeVinculoAtivo(
+                    usuario.getId(), unidadeId)) {
+                throw new AccessDeniedException(
+                        "Usuário não possui acesso à unidade.");
+            }
+            return;
+        }
+        throw new AccessDeniedException(
                 "Usuário não possui perfil autorizado.");
     }
 
@@ -262,6 +363,22 @@ public class PedidoService {
                 pedido.getObservacao(),
                 pedido.getDataPedido(),
                 pedido.getDataAtualizacao(),
-                itens);
+                itens,
+                paraResposta(pedido.getEnderecoEntrega()));
+    }
+
+    private EnderecoPedidoResponseDTO paraResposta(EnderecoPedido endereco) {
+        if (endereco == null) {
+            return null;
+        }
+        return new EnderecoPedidoResponseDTO(
+                endereco.getCep(),
+                endereco.getLogradouro(),
+                endereco.getNumero(),
+                endereco.getComplemento(),
+                endereco.getBairro(),
+                endereco.getCidade(),
+                endereco.getEstado(),
+                endereco.getReferencia());
     }
 }

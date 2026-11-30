@@ -2,6 +2,7 @@ package br.com.raizes.service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.security.access.AccessDeniedException;
@@ -11,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import br.com.raizes.dto.PagamentoRequestDTO;
 import br.com.raizes.dto.PagamentoResponseDTO;
 import br.com.raizes.entity.Pagamento;
+import br.com.raizes.entity.LogAuditoria.Acao;
 import br.com.raizes.entity.Pedido;
 import br.com.raizes.entity.Usuario;
 import br.com.raizes.exception.BusinessRuleException;
@@ -28,16 +30,19 @@ public class PagamentoService {
     private final PagamentoRepository pagamentoRepository;
     private final UsuarioRepository usuarioRepository;
     private final UsuarioUnidadeRepository usuarioUnidadeRepository;
+    private final AuditoriaService auditoriaService;
 
     public PagamentoService(
             PedidoRepository pedidoRepository,
             PagamentoRepository pagamentoRepository,
             UsuarioRepository usuarioRepository,
-            UsuarioUnidadeRepository usuarioUnidadeRepository) {
+            UsuarioUnidadeRepository usuarioUnidadeRepository,
+            AuditoriaService auditoriaService) {
         this.pedidoRepository = pedidoRepository;
         this.pagamentoRepository = pagamentoRepository;
         this.usuarioRepository = usuarioRepository;
         this.usuarioUnidadeRepository = usuarioUnidadeRepository;
+        this.auditoriaService = auditoriaService;
     }
 
     @Transactional
@@ -59,12 +64,18 @@ public class PagamentoService {
             throw new BusinessRuleException(
                     "O pedido não está aguardando pagamento.");
         }
+        if (pedido.getValorTotal() == null
+                || pedido.getValorTotal().signum() <= 0) {
+            throw new BusinessRuleException(
+                    "O valor do pedido deve ser maior que zero para pagamento.");
+        }
         if (pagamentoRepository.existsByPedidoIdAndStatus(
                 pedidoId, Pagamento.StatusPagamento.APROVADO)) {
             throw new BusinessRuleException(
                     "O pedido já possui um pagamento aprovado.");
         }
 
+        Pedido.StatusPedido statusAnterior = pedido.getStatus();
         Pagamento pagamento = new Pagamento();
         pagamento.setPedido(pedido);
         pagamento.setMetodoPagamento(dados.metodoPagamento());
@@ -101,7 +112,29 @@ public class PagamentoService {
         }
 
         Pagamento salvo = pagamentoRepository.save(pagamento);
-        pedidoRepository.save(pedido);
+        Pedido pedidoSalvo = pedidoRepository.save(pedido);
+        auditoriaService.registrar(
+                resultado == Pagamento.StatusPagamento.APROVADO
+                        ? Acao.APROVACAO
+                        : Acao.INSERT,
+                "Pagamento",
+                salvo.getId(),
+                pedido.getUnidade().getId(),
+                null,
+                Map.of(
+                        "pedidoId", pedido.getId(),
+                        "metodoPagamento", salvo.getMetodoPagamento().name(),
+                        "status", salvo.getStatus().name(),
+                        "valor", salvo.getValor()));
+        if (statusAnterior != pedidoSalvo.getStatus()) {
+            auditoriaService.registrar(
+                    Acao.UPDATE,
+                    "Pedido",
+                    pedidoSalvo.getId(),
+                    pedidoSalvo.getUnidade().getId(),
+                    Map.of("status", statusAnterior.name()),
+                    Map.of("status", pedidoSalvo.getStatus().name()));
+        }
         return paraResponse(salvo);
     }
 

@@ -12,9 +12,11 @@ import br.com.raizes.entity.EstoqueUnidade;
 import br.com.raizes.service.EstoqueService;
 
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 @RestController
 @RequestMapping("/api/v1/unidades/{unidadeId}/estoque")
+@SecurityRequirement(name = "bearerAuth")
 public class EstoqueController {
 
     private final EstoqueService estoqueService;
@@ -60,7 +62,6 @@ public class EstoqueController {
                 unidadeId,
                 dados.produtoId(),
                 dados.quantidade(),
-                dados.usuarioId(),
                 dados.observacao()
         );
 
@@ -78,7 +79,6 @@ public class EstoqueController {
                 unidadeId,
                 dados.produtoId(),
                 dados.quantidade(),
-                dados.usuarioId(),
                 dados.observacao()
         );
 
@@ -95,7 +95,6 @@ public class EstoqueController {
                 unidadeId,
                 dados.produtoId(),
                 dados.quantidade(),
-                dados.usuarioId(),
                 dados.observacao()
         );
 
@@ -112,7 +111,6 @@ public class EstoqueController {
                 unidadeId,
                 dados.produtoId(),
                 dados.quantidade(),
-                dados.usuarioId(),
                 dados.observacao()
         );
 

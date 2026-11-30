@@ -20,6 +20,7 @@ import br.com.raizes.entity.Produto;
 import br.com.raizes.repository.CategoriaRepository;
 import br.com.raizes.service.ProdutoService;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 @RestController
 @RequestMapping("/api/v1/produtos")
@@ -58,6 +59,7 @@ public class ProdutoController {
     }
 
     @PostMapping
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<ProdutoResponseDTO> cadastrar(
             @Valid @RequestBody ProdutoRequestDTO dados) {
 
@@ -83,6 +85,7 @@ public class ProdutoController {
     }
 
     @PutMapping("/{id}")
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<ProdutoResponseDTO> atualizar(
             @PathVariable Long id,
             @Valid @RequestBody ProdutoRequestDTO dados) {
@@ -108,6 +111,7 @@ public class ProdutoController {
     }
 
     @DeleteMapping("/{id}")
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<Void> desativar(@PathVariable Long id) {
 
         produtoService.desativar(id);

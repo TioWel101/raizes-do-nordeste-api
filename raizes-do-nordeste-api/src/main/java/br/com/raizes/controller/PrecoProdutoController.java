@@ -15,9 +15,11 @@ import br.com.raizes.dto.PrecoProdutoRequestDTO;
 import br.com.raizes.dto.PrecoProdutoResponseDTO;
 import br.com.raizes.service.PrecoProdutoService;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 @RestController
 @RequestMapping("/api/v1/produtos/{produtoId}/precos")
+@SecurityRequirement(name = "bearerAuth")
 public class PrecoProdutoController {
 
     private final PrecoProdutoService precoProdutoService;

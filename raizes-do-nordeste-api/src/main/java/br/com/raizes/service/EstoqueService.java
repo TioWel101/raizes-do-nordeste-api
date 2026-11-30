@@ -1,22 +1,27 @@
 package br.com.raizes.service;
 
 import java.util.List;
+import java.util.Map;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.raizes.entity.EstoqueUnidade;
+import br.com.raizes.entity.LogAuditoria.Acao;
 import br.com.raizes.entity.MovimentacaoEstoque;
 import br.com.raizes.entity.MovimentacaoEstoque.TipoMovimentacao;
 import br.com.raizes.entity.Produto;
 import br.com.raizes.entity.Unidade;
 import br.com.raizes.entity.Usuario;
-
+import br.com.raizes.exception.ResourceNotFoundException;
 import br.com.raizes.repository.EstoqueUnidadeRepository;
 import br.com.raizes.repository.MovimentacaoEstoqueRepository;
 import br.com.raizes.repository.ProdutoRepository;
 import br.com.raizes.repository.UnidadeRepository;
 import br.com.raizes.repository.UsuarioRepository;
+import br.com.raizes.repository.UsuarioUnidadeRepository;
+import br.com.raizes.security.SecurityPrincipal;
 
 @Service
 public class EstoqueService {
@@ -26,26 +31,33 @@ public class EstoqueService {
     private final ProdutoRepository produtoRepository;
     private final UnidadeRepository unidadeRepository;
     private final UsuarioRepository usuarioRepository;
+    private final UsuarioUnidadeRepository usuarioUnidadeRepository;
+    private final AuditoriaService auditoriaService;
 
     public EstoqueService(
             EstoqueUnidadeRepository estoqueRepository,
             MovimentacaoEstoqueRepository movimentacaoRepository,
             ProdutoRepository produtoRepository,
             UnidadeRepository unidadeRepository,
-            UsuarioRepository usuarioRepository) {
+            UsuarioRepository usuarioRepository,
+            UsuarioUnidadeRepository usuarioUnidadeRepository,
+            AuditoriaService auditoriaService) {
 
         this.estoqueRepository = estoqueRepository;
         this.movimentacaoRepository = movimentacaoRepository;
         this.produtoRepository = produtoRepository;
         this.unidadeRepository = unidadeRepository;
         this.usuarioRepository = usuarioRepository;
+        this.usuarioUnidadeRepository = usuarioUnidadeRepository;
+        this.auditoriaService = auditoriaService;
     }
 
-    // CONSULTAR ESTOQUE
     @Transactional(readOnly = true)
     public EstoqueUnidade consultarEstoque(
             Long unidadeId,
             Long produtoId) {
+
+        autorizar(unidadeId, Operacao.CONSULTAR);
 
         return estoqueRepository
                 .findByUnidadeIdAndProdutoId(unidadeId, produtoId)
@@ -54,195 +66,256 @@ public class EstoqueService {
                 ));
     }
 
-    // REGISTRAR ENTRADA
     @Transactional
     public EstoqueUnidade registrarEntrada(
             Long unidadeId,
             Long produtoId,
             Integer quantidade,
-            Long usuarioId,
             String observacao) {
 
+        Usuario responsavel = autorizar(unidadeId, Operacao.ENTRADA);
         validarQuantidade(quantidade);
-
-        EstoqueUnidade estoque = buscarOuCriarEstoque(
-                unidadeId, produtoId
-        );
-
-        estoque.setQuantidadeDisponivel(
-                estoque.getQuantidadeDisponivel() + quantidade
-        );
-
-        estoqueRepository.save(estoque);
-
-        registrarMovimentacao(
-                estoque,
-                usuarioId,
-                TipoMovimentacao.ENTRADA,
-                quantidade,
-                observacao
-        );
-
-        return estoque;
+        return registrarEntradaInterna(
+                unidadeId, produtoId, quantidade, responsavel.getId(), observacao);
     }
 
-    // RESERVAR ESTOQUE
     @Transactional
     public EstoqueUnidade reservarEstoque(
             Long unidadeId,
             Long produtoId,
             Integer quantidade,
-            Long usuarioId,
             String observacao) {
 
-        validarQuantidade(quantidade);
-
-        EstoqueUnidade estoque = buscarEstoqueParaAtualizacao(
-                unidadeId, produtoId
-        );
-
-        int disponivel = estoque.getQuantidadeDisponivel()
-                - estoque.getQuantidadeReservada();
-
-        if (disponivel < quantidade) {
-            throw new IllegalArgumentException(
-                    "Estoque insuficiente para realizar a reserva."
-            );
-        }
-
-        estoque.setQuantidadeReservada(
-                estoque.getQuantidadeReservada() + quantidade
-        );
-
-        estoqueRepository.save(estoque);
-
-        registrarMovimentacao(
-                estoque,
-                usuarioId,
-                TipoMovimentacao.RESERVA,
-                quantidade,
-                observacao
-        );
-
-        return estoque;
+        Usuario responsavel = autorizar(unidadeId, Operacao.RESERVAR);
+        return reservarEstoqueInterno(
+                unidadeId, produtoId, quantidade, responsavel.getId(), observacao);
     }
 
-    // LIBERAR RESERVA
     @Transactional
     public EstoqueUnidade liberarReserva(
             Long unidadeId,
             Long produtoId,
             Integer quantidade,
-            Long usuarioId,
             String observacao) {
 
-        validarQuantidade(quantidade);
-
-        EstoqueUnidade estoque = buscarEstoqueParaAtualizacao(
-                unidadeId, produtoId
-        );
-
-        if (estoque.getQuantidadeReservada() < quantidade) {
-            throw new IllegalArgumentException(
-                    "Quantidade reservada insuficiente para liberação."
-            );
-        }
-
-        estoque.setQuantidadeReservada(
-                estoque.getQuantidadeReservada() - quantidade
-        );
-
-        estoqueRepository.save(estoque);
-
-        registrarMovimentacao(
-                estoque,
-                usuarioId,
-                TipoMovimentacao.LIBERACAO,
-                quantidade,
-                observacao
-        );
-
-        return estoque;
+        Usuario responsavel = autorizar(unidadeId, Operacao.LIBERAR);
+        return liberarReservaInterna(
+                unidadeId, produtoId, quantidade, responsavel.getId(), observacao);
     }
 
-    // REGISTRAR SAÍDA DEFINITIVA
     @Transactional
     public EstoqueUnidade registrarSaida(
             Long unidadeId,
             Long produtoId,
             Integer quantidade,
-            Long usuarioId,
             String observacao) {
 
-        validarQuantidade(quantidade);
+        Usuario responsavel = autorizar(unidadeId, Operacao.SAIDA);
+        return registrarSaidaInterna(
+                unidadeId, produtoId, quantidade, responsavel.getId(), observacao);
+    }
 
-        EstoqueUnidade estoque = buscarEstoqueParaAtualizacao(
-                unidadeId, produtoId
-        );
+    @Transactional(readOnly = true)
+    public List<EstoqueUnidade> listarEstoqueDaUnidade(Long unidadeId) {
+        autorizar(unidadeId, Operacao.CONSULTAR);
+        return estoqueRepository.findByUnidadeId(unidadeId);
+    }
 
-        if (estoque.getQuantidadeReservada() < quantidade) {
-            throw new IllegalArgumentException(
-                    "Quantidade reservada insuficiente para registrar a saída."
-            );
-        }
+    EstoqueUnidade reservarParaPedido(
+            Long unidadeId,
+            Long produtoId,
+            Integer quantidade,
+            Long responsavelId,
+            String observacao) {
 
-        if (estoque.getQuantidadeDisponivel() < quantidade) {
-            throw new IllegalArgumentException(
-                    "Estoque disponível insuficiente."
-            );
-        }
+        return reservarEstoqueInterno(
+                unidadeId, produtoId, quantidade, responsavelId, observacao);
+    }
 
-        // Diminui a quantidade física do estoque.
+    EstoqueUnidade liberarReservaDoPedido(
+            Long unidadeId,
+            Long produtoId,
+            Integer quantidade,
+            Long responsavelId,
+            String observacao) {
+
+        return liberarReservaInterna(
+                unidadeId, produtoId, quantidade, responsavelId, observacao);
+    }
+
+    EstoqueUnidade registrarSaidaDoPedido(
+            Long unidadeId,
+            Long produtoId,
+            Integer quantidade,
+            Long responsavelId,
+            String observacao) {
+
+        return registrarSaidaInterna(
+                unidadeId, produtoId, quantidade, responsavelId, observacao);
+    }
+
+    private EstoqueUnidade registrarEntradaInterna(
+            Long unidadeId,
+            Long produtoId,
+            Integer quantidade,
+            Long responsavelId,
+            String observacao) {
+
+        Unidade unidade = unidadeRepository.findByIdParaAtualizacao(unidadeId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Unidade não encontrada."));
+        EstoqueUnidade estoque = buscarOuCriarEstoque(unidade, produtoId);
+        int disponivelAnterior = estoque.getQuantidadeDisponivel();
+        int reservadoAnterior = estoque.getQuantidadeReservada();
         estoque.setQuantidadeDisponivel(
-                estoque.getQuantidadeDisponivel() - quantidade
-        );
-
-        // Libera a reserva correspondente.
-        estoque.setQuantidadeReservada(
-                estoque.getQuantidadeReservada() - quantidade
-        );
-
+                estoque.getQuantidadeDisponivel() + quantidade);
         estoqueRepository.save(estoque);
-
         registrarMovimentacao(
-                estoque,
-                usuarioId,
-                TipoMovimentacao.SAIDA,
-                quantidade,
-                observacao
-        );
-
+                estoque, responsavelId, TipoMovimentacao.ENTRADA, quantidade,
+                observacao, disponivelAnterior, reservadoAnterior);
         return estoque;
     }
 
-    // BUSCAR OU CRIAR ESTOQUE
-    private EstoqueUnidade buscarOuCriarEstoque(
+    private EstoqueUnidade reservarEstoqueInterno(
             Long unidadeId,
+            Long produtoId,
+            Integer quantidade,
+            Long responsavelId,
+            String observacao) {
+
+        validarQuantidade(quantidade);
+        EstoqueUnidade estoque = buscarEstoqueParaAtualizacao(unidadeId, produtoId);
+        int disponivel = estoque.getQuantidadeDisponivel()
+                - estoque.getQuantidadeReservada();
+
+        if (disponivel < quantidade) {
+            throw new IllegalArgumentException(
+                    "Estoque insuficiente para realizar a reserva.");
+        }
+
+        int disponivelAnterior = estoque.getQuantidadeDisponivel();
+        int reservadoAnterior = estoque.getQuantidadeReservada();
+        estoque.setQuantidadeReservada(
+                estoque.getQuantidadeReservada() + quantidade);
+        estoqueRepository.save(estoque);
+        registrarMovimentacao(
+                estoque, responsavelId, TipoMovimentacao.RESERVA, quantidade,
+                observacao, disponivelAnterior, reservadoAnterior);
+        return estoque;
+    }
+
+    private EstoqueUnidade liberarReservaInterna(
+            Long unidadeId,
+            Long produtoId,
+            Integer quantidade,
+            Long responsavelId,
+            String observacao) {
+
+        validarQuantidade(quantidade);
+        EstoqueUnidade estoque = buscarEstoqueParaAtualizacao(unidadeId, produtoId);
+
+        if (estoque.getQuantidadeReservada() < quantidade) {
+            throw new IllegalArgumentException(
+                    "Quantidade reservada insuficiente para liberação.");
+        }
+
+        int disponivelAnterior = estoque.getQuantidadeDisponivel();
+        int reservadoAnterior = estoque.getQuantidadeReservada();
+        estoque.setQuantidadeReservada(
+                estoque.getQuantidadeReservada() - quantidade);
+        estoqueRepository.save(estoque);
+        registrarMovimentacao(
+                estoque, responsavelId, TipoMovimentacao.LIBERACAO, quantidade,
+                observacao, disponivelAnterior, reservadoAnterior);
+        return estoque;
+    }
+
+    private EstoqueUnidade registrarSaidaInterna(
+            Long unidadeId,
+            Long produtoId,
+            Integer quantidade,
+            Long responsavelId,
+            String observacao) {
+
+        validarQuantidade(quantidade);
+        EstoqueUnidade estoque = buscarEstoqueParaAtualizacao(unidadeId, produtoId);
+
+        if (estoque.getQuantidadeReservada() < quantidade) {
+            throw new IllegalArgumentException(
+                    "Quantidade reservada insuficiente para registrar a saída.");
+        }
+
+        if (estoque.getQuantidadeDisponivel() < quantidade) {
+            throw new IllegalArgumentException("Estoque disponível insuficiente.");
+        }
+
+        int disponivelAnterior = estoque.getQuantidadeDisponivel();
+        int reservadoAnterior = estoque.getQuantidadeReservada();
+        estoque.setQuantidadeDisponivel(
+                estoque.getQuantidadeDisponivel() - quantidade);
+        estoque.setQuantidadeReservada(
+                estoque.getQuantidadeReservada() - quantidade);
+        estoqueRepository.save(estoque);
+        registrarMovimentacao(
+                estoque, responsavelId, TipoMovimentacao.SAIDA, quantidade,
+                observacao, disponivelAnterior, reservadoAnterior);
+        return estoque;
+    }
+
+    private Usuario autorizar(Long unidadeId, Operacao operacao) {
+        String email = SecurityPrincipal.getEmailObrigatorio();
+        Usuario usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Usuário autenticado não encontrado."));
+
+        boolean administrador = SecurityPrincipal.temPerfil("ADMINISTRADOR");
+        if (!administrador && !perfilPodeExecutar(operacao)) {
+            throw new AccessDeniedException(
+                    "Perfil não autorizado para esta operação de estoque.");
+        }
+
+        if (!administrador
+                && !usuarioUnidadeRepository.existeVinculoAtivo(
+                        usuario.getId(), unidadeId)) {
+            throw new AccessDeniedException(
+                    "Usuário não possui acesso à unidade.");
+        }
+
+        return usuario;
+    }
+
+    private boolean perfilPodeExecutar(Operacao operacao) {
+        if (SecurityPrincipal.temPerfil("GERENTE")) {
+            return true;
+        }
+        if (SecurityPrincipal.temPerfil("ATENDENTE")) {
+            return operacao == Operacao.CONSULTAR
+                    || operacao == Operacao.RESERVAR
+                    || operacao == Operacao.LIBERAR;
+        }
+        if (SecurityPrincipal.temPerfil("COZINHA")) {
+            return operacao != Operacao.ENTRADA;
+        }
+        return false;
+    }
+
+    private EstoqueUnidade buscarOuCriarEstoque(
+            Unidade unidade,
             Long produtoId) {
 
         return estoqueRepository
-                .findByUnidadeIdAndProdutoId(unidadeId, produtoId)
+                .buscarParaAtualizacao(unidade.getId(), produtoId)
                 .orElseGet(() -> {
-
-                    Unidade unidade = unidadeRepository.findById(unidadeId)
-                            .orElseThrow(() -> new IllegalArgumentException(
-                                    "Unidade não encontrada."
-                            ));
-
                     Produto produto = produtoRepository.findById(produtoId)
                             .orElseThrow(() -> new IllegalArgumentException(
-                                    "Produto não encontrado."
-                            ));
-
+                                    "Produto não encontrado."));
                     EstoqueUnidade estoque = new EstoqueUnidade();
                     estoque.setUnidade(unidade);
                     estoque.setProduto(produto);
-
                     return estoque;
                 });
     }
 
-    // BUSCAR ESTOQUE COM BLOQUEIO PARA ATUALIZAÇÃO
     private EstoqueUnidade buscarEstoqueParaAtualizacao(
             Long unidadeId,
             Long produtoId) {
@@ -250,50 +323,57 @@ public class EstoqueService {
         return estoqueRepository
                 .buscarParaAtualizacao(unidadeId, produtoId)
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "Estoque não encontrado."
-                ));
+                        "Estoque não encontrado."));
     }
 
-    // REGISTRAR MOVIMENTAÇÃO
     private void registrarMovimentacao(
             EstoqueUnidade estoque,
-            Long usuarioId,
+            Long responsavelId,
             TipoMovimentacao tipo,
             Integer quantidade,
-            String observacao) {
+            String observacao,
+            int disponivelAnterior,
+            int reservadoAnterior) {
 
-        Usuario usuario = usuarioRepository.findById(usuarioId)
+        Usuario responsavel = usuarioRepository.findById(responsavelId)
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "Usuário não encontrado."
-                ));
-
-        MovimentacaoEstoque movimentacao =
-                new MovimentacaoEstoque();
-
+                        "Usuário não encontrado."));
+        MovimentacaoEstoque movimentacao = new MovimentacaoEstoque();
         movimentacao.setEstoqueUnidade(estoque);
-        movimentacao.setUsuario(usuario);
+        movimentacao.setUsuario(responsavel);
         movimentacao.setTipo(tipo);
         movimentacao.setQuantidade(quantidade);
         movimentacao.setObservacao(observacao);
-
-        movimentacaoRepository.save(movimentacao);
+        MovimentacaoEstoque salva = movimentacaoRepository.save(movimentacao);
+        Long produtoId = estoque.getProduto().getId();
+        auditoriaService.registrar(
+                Acao.INSERT,
+                "MovimentacaoEstoque",
+                salva == null ? movimentacao.getId() : salva.getId(),
+                estoque.getUnidade().getId(),
+                Map.of(
+                        "quantidadeDisponivel", disponivelAnterior,
+                        "quantidadeReservada", reservadoAnterior),
+                Map.of(
+                        "produtoId", produtoId,
+                        "tipo", tipo.name(),
+                        "quantidade", quantidade,
+                        "quantidadeDisponivel", estoque.getQuantidadeDisponivel(),
+                        "quantidadeReservada", estoque.getQuantidadeReservada()));
     }
 
-    // VALIDAR QUANTIDADE
     private void validarQuantidade(Integer quantidade) {
-
         if (quantidade == null || quantidade <= 0) {
             throw new IllegalArgumentException(
-                    "A quantidade deve ser maior que zero."
-            );
+                    "A quantidade deve ser maior que zero.");
         }
     }
 
-    // LISTAR ESTOQUE DE UMA UNIDADE
-    @Transactional(readOnly = true)
-    public List<EstoqueUnidade> listarEstoqueDaUnidade(
-            Long unidadeId) {
-
-        return estoqueRepository.findByUnidadeId(unidadeId);
+    private enum Operacao {
+        CONSULTAR,
+        ENTRADA,
+        RESERVAR,
+        LIBERAR,
+        SAIDA
     }
 }

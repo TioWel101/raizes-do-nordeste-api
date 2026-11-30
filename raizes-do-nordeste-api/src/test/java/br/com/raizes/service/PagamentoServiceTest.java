@@ -1,7 +1,13 @@
 package br.com.raizes.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -21,9 +27,11 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import br.com.raizes.dto.PagamentoRequestDTO;
 import br.com.raizes.dto.PagamentoResponseDTO;
 import br.com.raizes.entity.Pagamento;
+import br.com.raizes.entity.LogAuditoria.Acao;
 import br.com.raizes.entity.Pedido;
 import br.com.raizes.entity.Unidade;
 import br.com.raizes.entity.Usuario;
+import br.com.raizes.exception.BusinessRuleException;
 import br.com.raizes.repository.PagamentoRepository;
 import br.com.raizes.repository.PedidoRepository;
 import br.com.raizes.repository.UsuarioRepository;
@@ -43,6 +51,9 @@ class PagamentoServiceTest {
 
     @Mock
     private UsuarioUnidadeRepository usuarioUnidadeRepository;
+
+    @Mock
+    private AuditoriaService auditoriaService;
 
     @InjectMocks
     private PagamentoService pagamentoService;
@@ -76,6 +87,8 @@ class PagamentoServiceTest {
         pedido.setUsuario(usuario);
         pedido.setUnidade(unidade);
         pedido.setStatus(Pedido.StatusPedido.AGUARDANDO_PAGAMENTO);
+        pedido.setValorSubtotal(new BigDecimal("30.00"));
+        pedido.setValorDesconto(new BigDecimal("5.00"));
         pedido.setValorTotal(new BigDecimal("25.00"));
 
         when(pedidoRepository.findByIdParaAtualizacao(20L))
@@ -91,6 +104,7 @@ class PagamentoServiceTest {
                     pagamento.setId(30L);
                     return pagamento;
                 });
+        when(pedidoRepository.save(pedido)).thenReturn(pedido);
 
         PagamentoRequestDTO request = new PagamentoRequestDTO(
                 Pagamento.MetodoPagamento.PIX,
@@ -101,7 +115,22 @@ class PagamentoServiceTest {
                 pagamentoService.processar(20L, request);
 
         assertEquals(Pagamento.StatusPagamento.APROVADO, response.status());
+        assertEquals(new BigDecimal("25.00"), response.valor());
         assertEquals(Pedido.StatusPedido.PAGO, pedido.getStatus());
+        verify(auditoriaService).registrar(
+                eq(Acao.APROVACAO),
+                eq("Pagamento"),
+                eq(30L),
+                eq(1L),
+                isNull(),
+                anyMap());
+        verify(auditoriaService).registrar(
+                eq(Acao.UPDATE),
+                eq("Pedido"),
+                eq(20L),
+                eq(1L),
+                anyMap(),
+                anyMap());
     }
 
     @Test
@@ -132,6 +161,7 @@ class PagamentoServiceTest {
                     pagamento.setId(31L);
                     return pagamento;
                 });
+        when(pedidoRepository.save(pedido)).thenReturn(pedido);
 
         PagamentoRequestDTO request = new PagamentoRequestDTO(
                 Pagamento.MetodoPagamento.CARTAO_CREDITO,
@@ -145,5 +175,38 @@ class PagamentoServiceTest {
         assertEquals(
                 Pedido.StatusPedido.AGUARDANDO_PAGAMENTO,
                 pedido.getStatus());
+    }
+
+    @Test
+    void pagamentoUsaValorDoPedidoERejeitaTotalNaoPositivo() {
+        Usuario usuario = new Usuario();
+        usuario.setId(10L);
+        usuario.setEmail("cliente@raizes.local");
+
+        Unidade unidade = new Unidade();
+        unidade.setId(1L);
+
+        Pedido pedido = new Pedido();
+        pedido.setId(22L);
+        pedido.setUsuario(usuario);
+        pedido.setUnidade(unidade);
+        pedido.setStatus(Pedido.StatusPedido.AGUARDANDO_PAGAMENTO);
+        pedido.setValorTotal(BigDecimal.ZERO);
+
+        when(pedidoRepository.findByIdParaAtualizacao(22L))
+                .thenReturn(Optional.of(pedido));
+        when(usuarioRepository.findByEmail("cliente@raizes.local"))
+                .thenReturn(Optional.of(usuario));
+
+        assertThrows(
+                BusinessRuleException.class,
+                () -> pagamentoService.processar(
+                        22L,
+                        new PagamentoRequestDTO(
+                                Pagamento.MetodoPagamento.PIX,
+                                PagamentoRequestDTO.ResultadoSimulado.APROVADO,
+                                null)));
+
+        verify(pagamentoRepository, never()).save(any(Pagamento.class));
     }
 }

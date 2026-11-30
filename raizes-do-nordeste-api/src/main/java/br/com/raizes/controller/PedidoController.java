@@ -21,9 +21,11 @@ import br.com.raizes.service.PagamentoService;
 import br.com.raizes.service.PedidoService;
 import br.com.raizes.service.PedidoStatusService;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 @RestController
 @RequestMapping("/api/v1/pedidos")
+@SecurityRequirement(name = "bearerAuth")
 public class PedidoController {
 
     private final PedidoService pedidoService;

@@ -1,6 +1,7 @@
 package br.com.raizes.service;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -9,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import br.com.raizes.dto.AtualizarStatusPedidoRequestDTO;
 import br.com.raizes.dto.PedidoResponseDTO;
 import br.com.raizes.entity.Pagamento;
+import br.com.raizes.entity.LogAuditoria.Acao;
 import br.com.raizes.entity.Pedido;
 import br.com.raizes.entity.Usuario;
 import br.com.raizes.exception.BusinessRuleException;
@@ -28,6 +30,8 @@ public class PedidoStatusService {
     private final UsuarioUnidadeRepository usuarioUnidadeRepository;
     private final EstoqueService estoqueService;
     private final PedidoService pedidoService;
+    private final FidelidadeService fidelidadeService;
+    private final AuditoriaService auditoriaService;
 
     public PedidoStatusService(
             PedidoRepository pedidoRepository,
@@ -35,13 +39,17 @@ public class PedidoStatusService {
             UsuarioRepository usuarioRepository,
             UsuarioUnidadeRepository usuarioUnidadeRepository,
             EstoqueService estoqueService,
-            PedidoService pedidoService) {
+            PedidoService pedidoService,
+            FidelidadeService fidelidadeService,
+            AuditoriaService auditoriaService) {
         this.pedidoRepository = pedidoRepository;
         this.pagamentoRepository = pagamentoRepository;
         this.usuarioRepository = usuarioRepository;
         this.usuarioUnidadeRepository = usuarioUnidadeRepository;
         this.estoqueService = estoqueService;
         this.pedidoService = pedidoService;
+        this.fidelidadeService = fidelidadeService;
+        this.auditoriaService = auditoriaService;
     }
 
     @Transactional
@@ -68,6 +76,15 @@ public class PedidoStatusService {
         }
 
         Pedido salvo = pedidoRepository.save(pedido);
+        auditoriaService.registrar(
+                novo == Pedido.StatusPedido.CANCELADO
+                        ? Acao.CANCELAMENTO
+                        : Acao.UPDATE,
+                "Pedido",
+                salvo.getId(),
+                salvo.getUnidade().getId(),
+                Map.of("status", atual.name()),
+                Map.of("status", salvo.getStatus().name()));
         return pedidoService.paraResponse(salvo);
     }
 
@@ -144,7 +161,7 @@ public class PedidoStatusService {
             Pedido pedido,
             Usuario usuario,
             String motivo) {
-        pedido.getItens().forEach(item -> estoqueService.liberarReserva(
+        pedido.getItens().forEach(item -> estoqueService.liberarReservaDoPedido(
                 pedido.getUnidade().getId(),
                 item.getProduto().getId(),
                 item.getQuantidade(),
@@ -165,19 +182,27 @@ public class PedidoStatusService {
                             motivo == null
                                     ? "Estorno mock registrado pelo cancelamento."
                                     : motivo);
+                    auditoriaService.registrar(
+                            Acao.ESTORNO,
+                            "Pagamento",
+                            pagamento.getId(),
+                            pedido.getUnidade().getId(),
+                            Map.of("status", Pagamento.StatusPagamento.APROVADO.name()),
+                            Map.of("status", Pagamento.StatusPagamento.ESTORNADO.name()));
                 });
 
         pedido.setStatus(Pedido.StatusPedido.CANCELADO);
     }
 
     private void entregarPedido(Pedido pedido, Usuario usuario) {
-        pedido.getItens().forEach(item -> estoqueService.registrarSaida(
+        pedido.getItens().forEach(item -> estoqueService.registrarSaidaDoPedido(
                 pedido.getUnidade().getId(),
                 item.getProduto().getId(),
                 item.getQuantidade(),
                 usuario.getId(),
                 "Entrega do pedido " + pedido.getCodigo()));
         pedido.setStatus(Pedido.StatusPedido.ENTREGUE);
+        fidelidadeService.creditarPorPedidoEntregue(pedido);
     }
 
     private Usuario usuarioAutenticado() {

@@ -18,6 +18,7 @@ import br.com.raizes.dto.CategoriaResponseDTO;
 import br.com.raizes.entity.Categoria;
 import br.com.raizes.service.CategoriaService;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 @RestController
 @RequestMapping("/api/v1/categorias")
@@ -51,6 +52,7 @@ public class CategoriaController {
     }
 
     @PostMapping
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<CategoriaResponseDTO> cadastrar(
             @Valid @RequestBody CategoriaRequestDTO dados) {
 
@@ -66,6 +68,7 @@ public class CategoriaController {
     }
 
     @PutMapping("/{id}")
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<CategoriaResponseDTO> atualizar(
             @PathVariable Long id,
             @Valid @RequestBody CategoriaRequestDTO dados) {
@@ -82,6 +85,7 @@ public class CategoriaController {
     }
 
     @DeleteMapping("/{id}")
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<Void> desativar(@PathVariable Long id) {
 
         categoriaService.desativar(id);
