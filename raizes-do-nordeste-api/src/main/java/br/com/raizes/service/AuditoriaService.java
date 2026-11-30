@@ -163,10 +163,14 @@ public class AuditoriaService {
                 log.getAcao(),
                 log.getEntidade(),
                 log.getRegistroId(),
-                log.getDadosAnteriores(),
-                log.getDadosNovos(),
+                paraRespostaJson(log.getDadosAnteriores()),
+                paraRespostaJson(log.getDadosNovos()),
                 log.getIpOrigem(),
                 log.getDataCriacao());
+    }
+
+    private Object paraRespostaJson(JsonNode dados) {
+        return dados == null ? null : objectMapper.convertValue(dados, Object.class);
     }
 
     private void exigirAdministrador() {

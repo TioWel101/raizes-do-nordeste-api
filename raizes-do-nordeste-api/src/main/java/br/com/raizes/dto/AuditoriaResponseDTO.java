@@ -2,8 +2,6 @@ package br.com.raizes.dto;
 
 import java.time.LocalDateTime;
 
-import com.fasterxml.jackson.databind.JsonNode;
-
 import br.com.raizes.entity.LogAuditoria.Acao;
 
 public record AuditoriaResponseDTO(
@@ -13,8 +11,8 @@ public record AuditoriaResponseDTO(
         Acao acao,
         String entidade,
         Long registroId,
-        JsonNode dadosAnteriores,
-        JsonNode dadosNovos,
+        Object dadosAnteriores,
+        Object dadosNovos,
         String ipOrigem,
         LocalDateTime dataCriacao
 ) {

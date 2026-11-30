@@ -1,6 +1,7 @@
 package br.com.raizes;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -18,9 +19,14 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import br.com.raizes.entity.LogAuditoria;
+import br.com.raizes.entity.LogAuditoria.Acao;
 import br.com.raizes.entity.Perfil;
 import br.com.raizes.entity.Usuario;
 import br.com.raizes.repository.EnderecoUsuarioRepository;
+import br.com.raizes.repository.LogAuditoriaRepository;
 import br.com.raizes.repository.PerfilRepository;
 import br.com.raizes.repository.UsuarioRepository;
 import br.com.raizes.security.JwtService;
@@ -50,6 +56,9 @@ class AdminApiSecurityTest {
 
     @Autowired
     private EnderecoUsuarioRepository enderecoUsuarioRepository;
+
+    @Autowired
+    private LogAuditoriaRepository logAuditoriaRepository;
 
     @BeforeEach
     void prepararUsuariosAutenticaveis() {
@@ -198,6 +207,64 @@ class AdminApiSecurityTest {
                         .header(HttpHeaders.AUTHORIZATION,
                                 bearerToken("ADMINISTRADOR")))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void camposJsonDaAuditoriaSaoRetornadosComoJsonEPreservamNulos()
+            throws Exception {
+        Usuario administrador = usuarioRepository
+                .findByEmailComPerfis(ADMIN_EMAIL).orElseThrow();
+        ObjectMapper jsonMapper = new ObjectMapper();
+        long registroComSnapshot = System.nanoTime();
+
+        LogAuditoria logComSnapshot = new LogAuditoria();
+        logComSnapshot.setUsuario(administrador);
+        logComSnapshot.setAcao(Acao.INSERT);
+        logComSnapshot.setEntidade("Pedido");
+        logComSnapshot.setRegistroId(registroComSnapshot);
+        logComSnapshot.setDadosAnteriores(jsonMapper.readTree("""
+                {"status":"AGUARDANDO_PAGAMENTO"}
+                """));
+        logComSnapshot.setDadosNovos(jsonMapper.readTree("""
+                {"promocaoId":42,"valorTotal":18.00,"detalhes":{"origem":"APP"}}
+                """));
+        logAuditoriaRepository.saveAndFlush(logComSnapshot);
+
+        mockMvc.perform(get("/api/v1/admin/auditoria")
+                        .param("entidade", "Pedido")
+                        .param("registroId", Long.toString(registroComSnapshot))
+                        .header(HttpHeaders.AUTHORIZATION,
+                                bearerToken("ADMINISTRADOR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.registros[0].dadosAnteriores").isMap())
+                .andExpect(jsonPath(
+                        "$.registros[0].dadosAnteriores.status")
+                        .value("AGUARDANDO_PAGAMENTO"))
+                .andExpect(jsonPath("$.registros[0].dadosNovos").isMap())
+                .andExpect(jsonPath(
+                        "$.registros[0].dadosNovos.promocaoId").value(42))
+                .andExpect(jsonPath(
+                        "$.registros[0].dadosNovos.detalhes.origem")
+                        .value("APP"));
+
+        LogAuditoria logComJsonNulo = new LogAuditoria();
+        logComJsonNulo.setUsuario(administrador);
+        logComJsonNulo.setAcao(Acao.UPDATE);
+        logComJsonNulo.setEntidade("Pedido");
+        logComJsonNulo.setRegistroId(registroComSnapshot + 1);
+        logAuditoriaRepository.saveAndFlush(logComJsonNulo);
+
+        mockMvc.perform(get("/api/v1/admin/auditoria")
+                        .param("entidade", "Pedido")
+                        .param("registroId",
+                                Long.toString(registroComSnapshot + 1))
+                        .header(HttpHeaders.AUTHORIZATION,
+                                bearerToken("ADMINISTRADOR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(
+                        "$.registros[0].dadosAnteriores").value(nullValue()))
+                .andExpect(jsonPath(
+                        "$.registros[0].dadosNovos").value(nullValue()));
     }
 
     private String bearerToken(String perfil) {
