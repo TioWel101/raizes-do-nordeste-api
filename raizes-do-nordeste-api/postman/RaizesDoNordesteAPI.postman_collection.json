@@ -1,13 +1,2559 @@
 {
   "info": {
-    "_postman_id": "c894376e-b8a4-4a2f-95f2-4c64d04f8778",
+    "_postman_id": "0c05b0e7-289b-4c15-a780-00bead8c4d16",
     "name": "Raizes do Nordeste API",
     "description": "Collection baseada nos controllers, DTOs, SecurityConfig e OpenApiConfig. Os status esperados estao no prefixo dos nomes das requisicoes. Use apenas em ambiente local/de testes.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "56263722",
+    "_collection_link": "https://go.postman.co/collection/56263722-0c05b0e7-289b-4c15-a780-00bead8c4d16?source=collection_link"
   },
-  "auth": {
-    "type": "noauth"
-  },
+  "item": [
+    {
+      "name": "Autenticação",
+      "item": [
+        {
+          "name": "200 | Login administrador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Login retorna JWT', function () { pm.expect(body.token).to.be.a('string').and.not.empty; });",
+                  "if (body.token) pm.environment.set('tokenAdmin', body.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{adminEmail}}\",\"senha\":\"{{adminPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Login cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Login retorna JWT', function () { pm.expect(body.token).to.be.a('string').and.not.empty; });",
+                  "if (body.token) pm.environment.set('tokenCliente', body.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{clienteEmail}}\",\"senha\":\"{{clientePassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Login gerente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Login retorna JWT', function () { pm.expect(body.token).to.be.a('string').and.not.empty; });",
+                  "if (body.token) pm.environment.set('tokenGerente', body.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{gerenteEmail}}\",\"senha\":\"{{gerentePassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "noauth"
+      }
+    },
+    {
+      "name": "Usuários",
+      "item": [
+        {
+          "name": "201 | Cadastrar usuário",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.id) pm.environment.set('usuarioId', body.id);",
+                  "if (body.email) pm.environment.set('usuarioEmail', body.email);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nome\":\"Cliente Postman {{$guid}}\",\"email\":\"cliente.{{$guid}}@example.test\",\"senha\":\"{{senhaNovoUsuario}}\",\"telefone\":\"71900000000\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "usuarios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Listar usuários",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "usuarios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Consultar usuário",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/usuarios/{{usuarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "usuarios",
+                "{{usuarioId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Atualizar usuário",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nome\":\"Usuario atualizado\",\"email\":\"{{usuarioEmail}}\",\"telefone\":\"71900000000\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/usuarios/{{usuarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "usuarios",
+                "{{usuarioId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Ativar ou desativar usuário",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ativo\":false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/usuarios/{{usuarioId}}/ativacao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "usuarios",
+                "{{usuarioId}}",
+                "ativacao"
+              ]
+            },
+            "description": "Altere ativo para true ou false conforme o estado desejado."
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Consultar unidades do usuário",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/usuarios/{{usuarioId}}/unidades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "usuarios",
+                "{{usuarioId}}",
+                "unidades"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Consultar usuários da unidade",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/unidades/{{unidadeId}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "unidades",
+                "{{unidadeId}}",
+                "usuarios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Vincular usuário à unidade",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/usuarios/{{usuarioId}}/unidades/{{unidadeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "usuarios",
+                "{{usuarioId}}",
+                "unidades",
+                "{{unidadeId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "204 | Desativar vínculo usuário-unidade",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/usuarios/{{usuarioId}}/unidades/{{unidadeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "usuarios",
+                "{{usuarioId}}",
+                "unidades",
+                "{{unidadeId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{tokenAdmin}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Perfis",
+      "item": [
+        {
+          "name": "200 | Listar perfis",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/perfis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "perfis"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Consultar perfis do usuário",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/usuarios/{{usuarioId}}/perfis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "usuarios",
+                "{{usuarioId}}",
+                "perfis"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Substituir perfis do usuário",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"perfilIds\":{{perfilIdsJson}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/usuarios/{{usuarioId}}/perfis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "usuarios",
+                "{{usuarioId}}",
+                "perfis"
+              ]
+            },
+            "description": "perfilIdsJson deve conter um array JSON com os IDs desejados. Revise o estado atual antes de substituir."
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{tokenAdmin}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Unidades",
+      "item": [
+        {
+          "name": "201 | Cadastrar unidade",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.id) pm.environment.set('unidadeId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nome\":\"Unidade Postman\",\"cnpj\":\"{{cnpjUnidade}}\",\"tipo\":\"MATRIZ\",\"telefone\":\"7130000000\",\"email\":\"unidade@example.test\",\"cep\":\"40000000\",\"logradouro\":\"Rua de teste\",\"numero\":\"100\",\"complemento\":\"\",\"bairro\":\"Centro\",\"cidade\":\"Salvador\",\"estado\":\"BA\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/unidades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "unidades"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Listar unidades",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/unidades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "unidades"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Consultar unidade",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/unidades/{{unidadeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "unidades",
+                "{{unidadeId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Atualizar unidade",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nome\":\"Unidade Postman atualizada\",\"cnpj\":\"{{cnpjUnidade}}\",\"tipo\":\"MATRIZ\",\"telefone\":\"7130000000\",\"email\":\"unidade@example.test\",\"cep\":\"40000000\",\"logradouro\":\"Rua de teste\",\"numero\":\"100\",\"complemento\":\"\",\"bairro\":\"Centro\",\"cidade\":\"Salvador\",\"estado\":\"BA\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/unidades/{{unidadeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "unidades",
+                "{{unidadeId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Ativar ou desativar unidade",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ativo\":false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/unidades/{{unidadeId}}/ativacao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "unidades",
+                "{{unidadeId}}",
+                "ativacao"
+              ]
+            },
+            "description": "Altere ativo para true ou false conforme o estado desejado."
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{tokenAdmin}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Categorias",
+      "item": [
+        {
+          "name": "200 | Listar categorias (público)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categorias"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Consultar categoria (público)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categorias/{{categoriaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categorias",
+                "{{categoriaId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "201 | Cadastrar categoria",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.id) pm.environment.set('categoriaId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nome\":\"Categoria {{$guid}}\",\"descricao\":\"Categoria de teste Postman\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categorias"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Atualizar categoria",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nome\":\"Categoria atualizada\",\"descricao\":\"Atualização de teste\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categorias/{{categoriaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categorias",
+                "{{categoriaId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "204 | Desativar categoria",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categorias/{{categoriaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categorias",
+                "{{categoriaId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{tokenAdmin}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Produtos",
+      "item": [
+        {
+          "name": "200 | Listar produtos (público)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/produtos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "produtos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Consultar produto (público)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/produtos/{{produtoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "produtos",
+                "{{produtoId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "201 | Cadastrar produto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.id) pm.environment.set('produtoId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"categoriaId\":{{categoriaId}},\"nome\":\"Produto {{$guid}}\",\"descricao\":\"Produto fictício de teste\",\"codigo\":\"POSTMAN-{{$randomInt}}\",\"imagemUrl\":null}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/produtos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "produtos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Atualizar produto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"categoriaId\":{{categoriaId}},\"nome\":\"Produto atualizado\",\"descricao\":\"Atualização de teste\",\"codigo\":\"POSTMAN-ATUALIZADO\",\"imagemUrl\":null}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/produtos/{{produtoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "produtos",
+                "{{produtoId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "204 | Desativar produto",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/produtos/{{produtoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "produtos",
+                "{{produtoId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{tokenAdmin}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Preços",
+      "item": [
+        {
+          "name": "200 | Listar preços do produto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/produtos/{{produtoId}}/precos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "produtos",
+                "{{produtoId}}",
+                "precos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "201 | Cadastrar preço",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.id) pm.environment.set('precoId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"valor\":12.50,\"inicioVigencia\":\"2026-11-30T00:00:00\",\"fimVigencia\":null}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/produtos/{{produtoId}}/precos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "produtos",
+                "{{produtoId}}",
+                "precos"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{tokenAdmin}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Estoque",
+      "item": [
+        {
+          "name": "200 | Listar estoque da unidade",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/unidades/{{unidadeId}}/estoque",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "unidades",
+                "{{unidadeId}}",
+                "estoque"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Consultar estoque do produto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/unidades/{{unidadeId}}/estoque/{{produtoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "unidades",
+                "{{unidadeId}}",
+                "estoque",
+                "{{produtoId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "201 | Registrar entrada de estoque",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"produtoId\":{{produtoId}},\"quantidade\":20,\"observacao\":\"Entrada de teste Postman\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/unidades/{{unidadeId}}/estoque/entradas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "unidades",
+                "{{unidadeId}}",
+                "estoque",
+                "entradas"
+              ]
+            },
+            "description": "Mutação de estoque. Execute apenas em banco local/de testes."
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Reservar estoque",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"produtoId\":{{produtoId}},\"quantidade\":1,\"observacao\":\"Reserva de teste Postman\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/unidades/{{unidadeId}}/estoque/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "unidades",
+                "{{unidadeId}}",
+                "estoque",
+                "reservas"
+              ]
+            },
+            "description": "Mutação de estoque. Execute apenas em banco local/de testes."
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Liberar reserva",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"produtoId\":{{produtoId}},\"quantidade\":1,\"observacao\":\"Liberação de teste Postman\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/unidades/{{unidadeId}}/estoque/liberacoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "unidades",
+                "{{unidadeId}}",
+                "estoque",
+                "liberacoes"
+              ]
+            },
+            "description": "Mutação de estoque. Requer reserva prévia na unidade."
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Registrar saída de estoque",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"produtoId\":{{produtoId}},\"quantidade\":1,\"observacao\":\"Saída de teste Postman\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/unidades/{{unidadeId}}/estoque/saidas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "unidades",
+                "{{unidadeId}}",
+                "estoque",
+                "saidas"
+              ]
+            },
+            "description": "Reduz estoque e reserva. Execute apenas em banco local/de testes."
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{tokenGerente}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Pedidos",
+      "item": [
+        {
+          "name": "201 | Criar pedido (cliente)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.id) pm.environment.set('pedidoId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"unidadeId\":{{unidadeId}},\"canalPedido\":\"APP\",\"modalidadeAtendimento\":\"RETIRADA\",\"valorDesconto\":0,\"observacao\":\"Pedido de teste Postman\",\"itens\":[{\"produtoId\":{{produtoId}},\"quantidade\":1,\"observacao\":\"Item de teste\"}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pedidos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Consultar pedido próprio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pedidos/{{pedidoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pedidos",
+                "{{pedidoId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Listar meus pedidos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pedidos/meus",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pedidos",
+                "meus"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Listar pedidos da unidade",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pedidos/unidades/{{unidadeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pedidos",
+                "unidades",
+                "{{unidadeId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Atualizar status do pedido",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"EM_PREPARACAO\",\"motivo\":\"Atualização de teste\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pedidos/{{pedidoId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pedidos",
+                "{{pedidoId}}",
+                "status"
+              ]
+            },
+            "description": "A transição depende do estado atual. Use somente uma transição permitida pelo fluxo do pedido."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pagamentos",
+      "item": [
+        {
+          "name": "201 | Processar pagamento simulado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"metodoPagamento\":\"PIX\",\"resultadoSimulado\":\"APROVADO\",\"observacao\":\"Pagamento de teste\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pedidos/{{pedidoId}}/pagamentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pedidos",
+                "{{pedidoId}}",
+                "pagamentos"
+              ]
+            },
+            "description": "Fluxo simulado; requer pedido próprio ainda elegível para pagamento."
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Consultar pagamentos do pedido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pedidos/{{pedidoId}}/pagamentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pedidos",
+                "{{pedidoId}}",
+                "pagamentos"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{tokenCliente}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Endereços",
+      "item": [
+        {
+          "name": "201 | Cadastrar meu endereço",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.id) pm.environment.set('enderecoId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"apelido\":\"Casa de teste\",\"cep\":\"40000000\",\"logradouro\":\"Rua fictícia\",\"numero\":\"100\",\"complemento\":\"\",\"bairro\":\"Centro\",\"cidade\":\"Salvador\",\"estado\":\"BA\",\"referencia\":\"Dado fictício\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/enderecos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "enderecos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Listar meus endereços",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/enderecos/meus",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "enderecos",
+                "meus"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{tokenCliente}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Promoções",
+      "item": [
+        {
+          "name": "201 | Cadastrar promoção",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.id) pm.environment.set('promocaoId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nome\":\"Promoção Postman {{$guid}}\",\"descricao\":\"Promoção fictícia de teste\",\"tipoDesconto\":\"PERCENTUAL\",\"valorDesconto\":10.00,\"dataInicio\":\"2026-11-30T00:00:00\",\"dataFim\":\"2026-12-31T23:59:59\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/promocoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "promocoes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Listar promoções",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/promocoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "promocoes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Consultar promoção",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/promocoes/{{promocaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "promocoes",
+                "{{promocaoId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Atualizar promoção",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nome\":\"Promoção Postman atualizada\",\"descricao\":\"Promoção fictícia de teste\",\"tipoDesconto\":\"PERCENTUAL\",\"valorDesconto\":10.00,\"dataInicio\":\"2026-11-30T00:00:00\",\"dataFim\":\"2026-12-31T23:59:59\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/promocoes/{{promocaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "promocoes",
+                "{{promocaoId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Ativar ou desativar promoção",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ativo\":false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/promocoes/{{promocaoId}}/ativacao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "promocoes",
+                "{{promocaoId}}",
+                "ativacao"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Associar produto à promoção",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"produtoId\":{{produtoId}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/promocoes/{{promocaoId}}/produtos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "promocoes",
+                "{{promocaoId}}",
+                "produtos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Remover produto da promoção",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/promocoes/{{promocaoId}}/produtos/{{produtoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "promocoes",
+                "{{promocaoId}}",
+                "produtos",
+                "{{produtoId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{tokenAdmin}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Fidelidade",
+      "item": [
+        {
+          "name": "200 | Consultar meu saldo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/fidelidade/meu-saldo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "fidelidade",
+                "meu-saldo"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Consultar meu histórico",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/fidelidade/meu-historico",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "fidelidade",
+                "meu-historico"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Consultar saldo de cliente (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/fidelidade/clientes/{{usuarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "fidelidade",
+                "clientes",
+                "{{usuarioId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Consultar histórico de cliente (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/fidelidade/clientes/{{usuarioId}}/historico",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "fidelidade",
+                "clientes",
+                "{{usuarioId}}",
+                "historico"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Consentimentos LGPD",
+      "item": [
+        {
+          "name": "201 | Registrar meu consentimento",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.id) pm.environment.set('consentimentoId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipoConsentimento\":\"TRATAMENTO_DADOS\",\"versaoTermo\":\"1.0\",\"concedido\":true,\"origem\":\"APP\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/consentimentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "consentimentos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Consultar meus consentimentos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/consentimentos/meus",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "consentimentos",
+                "meus"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Revogar meu consentimento",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/consentimentos/{{consentimentoId}}/revogar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "consentimentos",
+                "{{consentimentoId}}",
+                "revogar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | Consultar consentimentos de usuário (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/consentimentos/usuarios/{{usuarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "consentimentos",
+                "usuarios",
+                "{{usuarioId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auditoria",
+      "item": [
+        {
+          "name": "200 | Consultar auditoria",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/auditoria?page=0&size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "auditoria"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "50"
+                },
+                {
+                  "key": "usuarioId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "unidadeId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "acao",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "entidade",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "registroId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "desde",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "ate",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Filtros opcionais desativados por padrão: usuarioId, unidadeId, acao, entidade, registroId, desde e ate (ISO date-time)."
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{tokenAdmin}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Cenários de Teste Acadêmicos",
+      "item": [
+        {
+          "name": "200 | POSITIVO 1 — Health público",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Health indica UP', function () { pm.expect(pm.response.json().status).to.eql('UP'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | POSITIVO 2 — Login administrativo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Login retorna token', function () { pm.expect(body.token).to.be.a('string').and.not.empty; });",
+                  "if (body.token) pm.environment.set('tokenAdmin', body.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{adminEmail}}\",\"senha\":\"{{adminPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | POSITIVO 3 — Administrador consulta perfis",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Lista inclui perfil administrador', function () { pm.expect(body).to.be.an('array'); pm.expect(body.some(function (perfil) { return perfil.nome === 'ADMINISTRADOR'; })).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/perfis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "perfis"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | POSITIVO 4 — Categorias públicas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Resposta é uma lista JSON', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categorias"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | POSITIVO 5 — Produtos públicos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Resposta é uma lista JSON', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/produtos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "produtos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | POSITIVO 6 — Login de cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Login retorna token', function () { pm.expect(body.token).to.be.a('string').and.not.empty; });",
+                  "if (body.token) pm.environment.set('tokenCliente', body.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{clienteEmail}}\",\"senha\":\"{{clientePassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | POSITIVO 7 — Cliente consulta próprios pedidos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Resposta é uma lista JSON', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pedidos/meus",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pedidos",
+                "meus"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "200 | POSITIVO 8 — Cliente consulta saldo de fidelidade",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Saldo contém estrutura JSON', function () { pm.expect(body).to.be.an('object'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/fidelidade/meu-saldo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "fidelidade",
+                "meu-saldo"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "401 | NEGATIVO 1 — Endpoint administrativo sem token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "usuarios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "403 | NEGATIVO 2 — Cliente tenta consultar recurso administrativo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/unidades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "unidades"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 | NEGATIVO 3 — CEP inválido não cadastra endereço",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Validação retorna estrutura de erro HTTP 400', function () { pm.expect(body.status).to.eql(400); pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"apelido\":\"Teste inválido\",\"cep\":\"1234567\",\"logradouro\":\"Rua fictícia\",\"numero\":\"1\",\"bairro\":\"Centro\",\"cidade\":\"Salvador\",\"estado\":\"BA\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/enderecos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "enderecos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "422 | NEGATIVO 4 — Pedido delivery sem endereço",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Status HTTP 422 - Unprocessable Entity', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "    pm.expect(body.status).to.eql(422);",
+                  "});",
+                  "",
+                  "pm.test('Resposta contém estrutura de erro e mensagem', function () {",
+                  "    pm.expect(body.error).to.be.a('string').and.not.empty;",
+                  "    pm.expect(body.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(body.path).to.eql('/api/v1/pedidos');",
+                  "});",
+                  "",
+                  "pm.test('Resposta contém timestamp válido', function () {",
+                  "    pm.expect(body.timestamp).to.be.a('string');",
+                  "    pm.expect(isNaN(Date.parse(body.timestamp))).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0ju5}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"unidadeId\":{{unidadeId}},\"canalPedido\":\"APP\",\"modalidadeAtendimento\":\"DELIVERY\",\"valorDesconto\":0,\"observacao\":\"Pedido delivery sem endereco\",\"itens\":[{\"produtoId\":{{produtoId}},\"quantidade\":1,\"observacao\":\"Teste academico\"}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pedidos"
+              ]
+            },
+            "description": "Requer unidade e produto válidos no ambiente; o serviço deve rejeitar antes de persistir/reservar estoque."
+          },
+          "response": []
+        }
+      ],
+      "description": "Execute em sequência com as credenciais de teste preenchidas no ambiente Local. Os cenários negativos devem falhar sem gravar dados."
+    }
+  ],
   "event": [
     {
       "listen": "test",
@@ -34,547 +2580,101 @@
     }
   ],
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "tokenAdmin", "value": "" },
-    { "key": "tokenCliente", "value": "" },
-    { "key": "tokenGerente", "value": "" },
-    { "key": "usuarioId", "value": "" },
-    { "key": "unidadeId", "value": "" },
-    { "key": "categoriaId", "value": "" },
-    { "key": "produtoId", "value": "" },
-    { "key": "precoId", "value": "" },
-    { "key": "pedidoId", "value": "" },
-    { "key": "enderecoId", "value": "" },
-    { "key": "consentimentoId", "value": "" },
-    { "key": "promocaoId", "value": "" },
-    { "key": "usuarioEmail", "value": "" },
-    { "key": "cnpjUnidade", "value": "" },
-    { "key": "perfilIdsJson", "value": "[]" },
-    { "key": "adminEmail", "value": "" },
-    { "key": "adminPassword", "value": "" },
-    { "key": "clienteEmail", "value": "" },
-    { "key": "clientePassword", "value": "" },
-    { "key": "gerenteEmail", "value": "" },
-    { "key": "gerentePassword", "value": "" },
-    { "key": "senhaNovoUsuario", "value": "" }
-  ],
-  "item": [
     {
-      "name": "Autenticação",
-      "auth": { "type": "noauth" },
-      "item": [
-        {
-          "name": "200 | Login administrador",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"email\":\"{{adminEmail}}\",\"senha\":\"{{adminPassword}}\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/auth/login"
-          },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test('Login retorna JWT', function () { pm.expect(body.token).to.be.a('string').and.not.empty; });", "if (body.token) pm.environment.set('tokenAdmin', body.token);"] } }]
-        },
-        {
-          "name": "200 | Login cliente",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"email\":\"{{clienteEmail}}\",\"senha\":\"{{clientePassword}}\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/auth/login"
-          },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test('Login retorna JWT', function () { pm.expect(body.token).to.be.a('string').and.not.empty; });", "if (body.token) pm.environment.set('tokenCliente', body.token);"] } }]
-        },
-        {
-          "name": "200 | Login gerente",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"email\":\"{{gerenteEmail}}\",\"senha\":\"{{gerentePassword}}\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/auth/login"
-          },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test('Login retorna JWT', function () { pm.expect(body.token).to.be.a('string').and.not.empty; });", "if (body.token) pm.environment.set('tokenGerente', body.token);"] } }]
-        }
-      ]
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
     },
     {
-      "name": "Usuários",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenAdmin}}", "type": "string" }] },
-      "item": [
-        {
-          "name": "201 | Cadastrar usuário",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"nome\":\"Cliente Postman {{$guid}}\",\"email\":\"cliente.{{$guid}}@example.test\",\"senha\":\"{{senhaNovoUsuario}}\",\"telefone\":\"71900000000\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/admin/usuarios"
-          },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "if (body.id) pm.environment.set('usuarioId', body.id);", "if (body.email) pm.environment.set('usuarioEmail', body.email);"] } }]
-        },
-        { "name": "200 | Listar usuários", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/usuarios" } },
-        { "name": "200 | Consultar usuário", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/usuarios/{{usuarioId}}" } },
-        {
-          "name": "200 | Atualizar usuário",
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"nome\":\"Usuario atualizado\",\"email\":\"{{usuarioEmail}}\",\"telefone\":\"71900000000\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/admin/usuarios/{{usuarioId}}"
-          }
-        },
-        {
-          "name": "200 | Ativar ou desativar usuário",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"ativo\":false}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/admin/usuarios/{{usuarioId}}/ativacao",
-            "description": "Altere ativo para true ou false conforme o estado desejado."
-          }
-        },
-        { "name": "200 | Consultar unidades do usuário", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/usuarios/{{usuarioId}}/unidades" } },
-        { "name": "200 | Consultar usuários da unidade", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/unidades/{{unidadeId}}/usuarios" } },
-        { "name": "200 | Vincular usuário à unidade", "request": { "method": "PUT", "url": "{{baseUrl}}/api/v1/admin/usuarios/{{usuarioId}}/unidades/{{unidadeId}}" } },
-        { "name": "204 | Desativar vínculo usuário-unidade", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/admin/usuarios/{{usuarioId}}/unidades/{{unidadeId}}" } }
-      ]
+      "key": "tokenAdmin",
+      "value": ""
     },
     {
-      "name": "Perfis",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenAdmin}}", "type": "string" }] },
-      "item": [
-        { "name": "200 | Listar perfis", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/perfis" } },
-        { "name": "200 | Consultar perfis do usuário", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/usuarios/{{usuarioId}}/perfis" } },
-        {
-          "name": "200 | Substituir perfis do usuário",
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"perfilIds\":{{perfilIdsJson}}}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/admin/usuarios/{{usuarioId}}/perfis",
-            "description": "perfilIdsJson deve conter um array JSON com os IDs desejados. Revise o estado atual antes de substituir."
-          }
-        }
-      ]
+      "key": "tokenCliente",
+      "value": ""
     },
     {
-      "name": "Unidades",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenAdmin}}", "type": "string" }] },
-      "item": [
-        {
-          "name": "201 | Cadastrar unidade",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"nome\":\"Unidade Postman\",\"cnpj\":\"{{cnpjUnidade}}\",\"tipo\":\"MATRIZ\",\"telefone\":\"7130000000\",\"email\":\"unidade@example.test\",\"cep\":\"40000000\",\"logradouro\":\"Rua de teste\",\"numero\":\"100\",\"complemento\":\"\",\"bairro\":\"Centro\",\"cidade\":\"Salvador\",\"estado\":\"BA\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/admin/unidades"
-          },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "if (body.id) pm.environment.set('unidadeId', body.id);"] } }]
-        },
-        { "name": "200 | Listar unidades", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/unidades" } },
-        { "name": "200 | Consultar unidade", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/unidades/{{unidadeId}}" } },
-        {
-          "name": "200 | Atualizar unidade",
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"nome\":\"Unidade Postman atualizada\",\"cnpj\":\"{{cnpjUnidade}}\",\"tipo\":\"MATRIZ\",\"telefone\":\"7130000000\",\"email\":\"unidade@example.test\",\"cep\":\"40000000\",\"logradouro\":\"Rua de teste\",\"numero\":\"100\",\"complemento\":\"\",\"bairro\":\"Centro\",\"cidade\":\"Salvador\",\"estado\":\"BA\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/admin/unidades/{{unidadeId}}"
-          }
-        },
-        {
-          "name": "200 | Ativar ou desativar unidade",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"ativo\":false}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/admin/unidades/{{unidadeId}}/ativacao",
-            "description": "Altere ativo para true ou false conforme o estado desejado."
-          }
-        }
-      ]
+      "key": "tokenGerente",
+      "value": ""
     },
     {
-      "name": "Categorias",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenAdmin}}", "type": "string" }] },
-      "item": [
-        { "name": "200 | Listar categorias (público)", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/categorias", "auth": { "type": "noauth" } } },
-        { "name": "200 | Consultar categoria (público)", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/categorias/{{categoriaId}}", "auth": { "type": "noauth" } } },
-        {
-          "name": "201 | Cadastrar categoria",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"nome\":\"Categoria {{$guid}}\",\"descricao\":\"Categoria de teste Postman\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/categorias"
-          },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "if (body.id) pm.environment.set('categoriaId', body.id);"] } }]
-        },
-        {
-          "name": "200 | Atualizar categoria",
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"nome\":\"Categoria atualizada\",\"descricao\":\"Atualização de teste\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/categorias/{{categoriaId}}"
-          }
-        },
-        { "name": "204 | Desativar categoria", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/categorias/{{categoriaId}}" } }
-      ]
+      "key": "usuarioId",
+      "value": ""
     },
     {
-      "name": "Produtos",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenAdmin}}", "type": "string" }] },
-      "item": [
-        { "name": "200 | Listar produtos (público)", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/produtos", "auth": { "type": "noauth" } } },
-        { "name": "200 | Consultar produto (público)", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/produtos/{{produtoId}}", "auth": { "type": "noauth" } } },
-        {
-          "name": "201 | Cadastrar produto",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"categoriaId\":{{categoriaId}},\"nome\":\"Produto {{$guid}}\",\"descricao\":\"Produto fictício de teste\",\"codigo\":\"POSTMAN-{{$randomInt}}\",\"imagemUrl\":null}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/produtos"
-          },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "if (body.id) pm.environment.set('produtoId', body.id);"] } }]
-        },
-        {
-          "name": "200 | Atualizar produto",
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"categoriaId\":{{categoriaId}},\"nome\":\"Produto atualizado\",\"descricao\":\"Atualização de teste\",\"codigo\":\"POSTMAN-ATUALIZADO\",\"imagemUrl\":null}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/produtos/{{produtoId}}"
-          }
-        },
-        { "name": "204 | Desativar produto", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/produtos/{{produtoId}}" } }
-      ]
+      "key": "unidadeId",
+      "value": ""
     },
     {
-      "name": "Preços",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenAdmin}}", "type": "string" }] },
-      "item": [
-        { "name": "200 | Listar preços do produto", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/produtos/{{produtoId}}/precos" } },
-        {
-          "name": "201 | Cadastrar preço",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"valor\":12.50,\"inicioVigencia\":\"2026-11-30T00:00:00\",\"fimVigencia\":null}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/produtos/{{produtoId}}/precos"
-          },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "if (body.id) pm.environment.set('precoId', body.id);"] } }]
-        }
-      ]
+      "key": "categoriaId",
+      "value": ""
     },
     {
-      "name": "Estoque",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenGerente}}", "type": "string" }] },
-      "item": [
-        { "name": "200 | Listar estoque da unidade", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/unidades/{{unidadeId}}/estoque" } },
-        { "name": "200 | Consultar estoque do produto", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/unidades/{{unidadeId}}/estoque/{{produtoId}}" } },
-        {
-          "name": "201 | Registrar entrada de estoque",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"produtoId\":{{produtoId}},\"quantidade\":20,\"observacao\":\"Entrada de teste Postman\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/unidades/{{unidadeId}}/estoque/entradas",
-            "description": "Mutação de estoque. Execute apenas em banco local/de testes."
-          }
-        },
-        {
-          "name": "200 | Reservar estoque",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"produtoId\":{{produtoId}},\"quantidade\":1,\"observacao\":\"Reserva de teste Postman\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/unidades/{{unidadeId}}/estoque/reservas",
-            "description": "Mutação de estoque. Execute apenas em banco local/de testes."
-          }
-        },
-        {
-          "name": "200 | Liberar reserva",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"produtoId\":{{produtoId}},\"quantidade\":1,\"observacao\":\"Liberação de teste Postman\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/unidades/{{unidadeId}}/estoque/liberacoes",
-            "description": "Mutação de estoque. Requer reserva prévia na unidade."
-          }
-        },
-        {
-          "name": "200 | Registrar saída de estoque",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"produtoId\":{{produtoId}},\"quantidade\":1,\"observacao\":\"Saída de teste Postman\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/unidades/{{unidadeId}}/estoque/saidas",
-            "description": "Reduz estoque e reserva. Execute apenas em banco local/de testes."
-          }
-        }
-      ]
+      "key": "produtoId",
+      "value": ""
     },
     {
-      "name": "Pedidos",
-      "item": [
-        {
-          "name": "201 | Criar pedido (cliente)",
-          "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenCliente}}", "type": "string" }] },
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"unidadeId\":{{unidadeId}},\"canalPedido\":\"APP\",\"modalidadeAtendimento\":\"RETIRADA\",\"valorDesconto\":0,\"observacao\":\"Pedido de teste Postman\",\"itens\":[{\"produtoId\":{{produtoId}},\"quantidade\":1,\"observacao\":\"Item de teste\"}]}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/pedidos"
-          },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "if (body.id) pm.environment.set('pedidoId', body.id);"] } }]
-        },
-        { "name": "200 | Consultar pedido próprio", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenCliente}}", "type": "string" }] }, "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/pedidos/{{pedidoId}}" } },
-        { "name": "200 | Listar meus pedidos", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenCliente}}", "type": "string" }] }, "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/pedidos/meus" } },
-        { "name": "200 | Listar pedidos da unidade", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenGerente}}", "type": "string" }] }, "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/pedidos/unidades/{{unidadeId}}" } },
-        {
-          "name": "200 | Atualizar status do pedido",
-          "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenGerente}}", "type": "string" }] },
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"status\":\"EM_PREPARACAO\",\"motivo\":\"Atualização de teste\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/pedidos/{{pedidoId}}/status",
-            "description": "A transição depende do estado atual. Use somente uma transição permitida pelo fluxo do pedido."
-          }
-        }
-      ]
+      "key": "precoId",
+      "value": ""
     },
     {
-      "name": "Pagamentos",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenCliente}}", "type": "string" }] },
-      "item": [
-        {
-          "name": "201 | Processar pagamento simulado",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"metodoPagamento\":\"PIX\",\"resultadoSimulado\":\"APROVADO\",\"observacao\":\"Pagamento de teste\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/pedidos/{{pedidoId}}/pagamentos",
-            "description": "Fluxo simulado; requer pedido próprio ainda elegível para pagamento."
-          }
-        },
-        { "name": "200 | Consultar pagamentos do pedido", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/pedidos/{{pedidoId}}/pagamentos" } }
-      ]
+      "key": "pedidoId",
+      "value": ""
     },
     {
-      "name": "Endereços",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenCliente}}", "type": "string" }] },
-      "item": [
-        {
-          "name": "201 | Cadastrar meu endereço",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"apelido\":\"Casa de teste\",\"cep\":\"40000000\",\"logradouro\":\"Rua fictícia\",\"numero\":\"100\",\"complemento\":\"\",\"bairro\":\"Centro\",\"cidade\":\"Salvador\",\"estado\":\"BA\",\"referencia\":\"Dado fictício\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/enderecos"
-          },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "if (body.id) pm.environment.set('enderecoId', body.id);"] } }]
-        },
-        { "name": "200 | Listar meus endereços", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/enderecos/meus" } }
-      ]
+      "key": "enderecoId",
+      "value": ""
     },
     {
-      "name": "Promoções",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenAdmin}}", "type": "string" }] },
-      "item": [
-        {
-          "name": "201 | Cadastrar promoção",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"nome\":\"Promoção Postman {{$guid}}\",\"descricao\":\"Promoção fictícia de teste\",\"tipoDesconto\":\"PERCENTUAL\",\"valorDesconto\":10.00,\"dataInicio\":\"2026-11-30T00:00:00\",\"dataFim\":\"2026-12-31T23:59:59\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/admin/promocoes"
-          },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "if (body.id) pm.environment.set('promocaoId', body.id);"] } }]
-        },
-        { "name": "200 | Listar promoções", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/promocoes" } },
-        { "name": "200 | Consultar promoção", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/promocoes/{{promocaoId}}" } },
-        {
-          "name": "200 | Atualizar promoção",
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"nome\":\"Promoção Postman atualizada\",\"descricao\":\"Promoção fictícia de teste\",\"tipoDesconto\":\"PERCENTUAL\",\"valorDesconto\":10.00,\"dataInicio\":\"2026-11-30T00:00:00\",\"dataFim\":\"2026-12-31T23:59:59\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/admin/promocoes/{{promocaoId}}"
-          }
-        },
-        {
-          "name": "200 | Ativar ou desativar promoção",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"ativo\":false}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/admin/promocoes/{{promocaoId}}/ativacao"
-          }
-        },
-        {
-          "name": "200 | Associar produto à promoção",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"produtoId\":{{produtoId}}}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/admin/promocoes/{{promocaoId}}/produtos"
-          }
-        },
-        { "name": "200 | Remover produto da promoção", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/admin/promocoes/{{promocaoId}}/produtos/{{produtoId}}" } }
-      ]
+      "key": "consentimentoId",
+      "value": ""
     },
     {
-      "name": "Fidelidade",
-      "item": [
-        { "name": "200 | Consultar meu saldo", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenCliente}}", "type": "string" }] }, "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/fidelidade/meu-saldo" } },
-        { "name": "200 | Consultar meu histórico", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenCliente}}", "type": "string" }] }, "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/fidelidade/meu-historico" } },
-        { "name": "200 | Consultar saldo de cliente (admin)", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenAdmin}}", "type": "string" }] }, "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/fidelidade/clientes/{{usuarioId}}" } },
-        { "name": "200 | Consultar histórico de cliente (admin)", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenAdmin}}", "type": "string" }] }, "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/fidelidade/clientes/{{usuarioId}}/historico" } }
-      ]
+      "key": "promocaoId",
+      "value": ""
     },
     {
-      "name": "Consentimentos LGPD",
-      "item": [
-        {
-          "name": "201 | Registrar meu consentimento",
-          "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenCliente}}", "type": "string" }] },
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"tipoConsentimento\":\"TRATAMENTO_DADOS\",\"versaoTermo\":\"1.0\",\"concedido\":true,\"origem\":\"APP\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/consentimentos"
-          },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "if (body.id) pm.environment.set('consentimentoId', body.id);"] } }]
-        },
-        { "name": "200 | Consultar meus consentimentos", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenCliente}}", "type": "string" }] }, "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/consentimentos/meus" } },
-        { "name": "200 | Revogar meu consentimento", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenCliente}}", "type": "string" }] }, "request": { "method": "PATCH", "url": "{{baseUrl}}/api/v1/consentimentos/{{consentimentoId}}/revogar" } },
-        { "name": "200 | Consultar consentimentos de usuário (admin)", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenAdmin}}", "type": "string" }] }, "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/consentimentos/usuarios/{{usuarioId}}" } }
-      ]
+      "key": "usuarioEmail",
+      "value": ""
     },
     {
-      "name": "Auditoria",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenAdmin}}", "type": "string" }] },
-      "item": [
-        {
-          "name": "200 | Consultar auditoria",
-          "request": {
-            "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/auditoria?page=0&size=50",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "admin", "auditoria"],
-              "query": [
-                { "key": "page", "value": "0" },
-                { "key": "size", "value": "50" },
-                { "key": "usuarioId", "value": "", "disabled": true },
-                { "key": "unidadeId", "value": "", "disabled": true },
-                { "key": "acao", "value": "", "disabled": true },
-                { "key": "entidade", "value": "", "disabled": true },
-                { "key": "registroId", "value": "", "disabled": true },
-                { "key": "desde", "value": "", "disabled": true },
-                { "key": "ate", "value": "", "disabled": true }
-              ]
-            },
-            "description": "Filtros opcionais desativados por padrão: usuarioId, unidadeId, acao, entidade, registroId, desde e ate (ISO date-time)."
-          }
-        }
-      ]
+      "key": "cnpjUnidade",
+      "value": ""
     },
     {
-      "name": "Cenários de Teste Acadêmicos",
-      "description": "Execute em sequência com as credenciais de teste preenchidas no ambiente Local. Os cenários negativos devem falhar sem gravar dados.",
-      "item": [
-        {
-          "name": "200 | POSITIVO 1 — Health público",
-          "auth": { "type": "noauth" },
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/health" },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Health indica UP', function () { pm.expect(pm.response.json().status).to.eql('UP'); });"] } }]
-        },
-        {
-          "name": "200 | POSITIVO 2 — Login administrativo",
-          "auth": { "type": "noauth" },
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"email\":\"{{adminEmail}}\",\"senha\":\"{{adminPassword}}\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/auth/login"
-          },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test('Login retorna token', function () { pm.expect(body.token).to.be.a('string').and.not.empty; });", "if (body.token) pm.environment.set('tokenAdmin', body.token);"] } }]
-        },
-        {
-          "name": "200 | POSITIVO 3 — Administrador consulta perfis",
-          "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenAdmin}}", "type": "string" }] },
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/perfis" },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test('Lista inclui perfil administrador', function () { pm.expect(body).to.be.an('array'); pm.expect(body.some(function (perfil) { return perfil.nome === 'ADMINISTRADOR'; })).to.eql(true); });"] } }]
-        },
-        {
-          "name": "200 | POSITIVO 4 — Categorias públicas",
-          "auth": { "type": "noauth" },
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/categorias" },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Resposta é uma lista JSON', function () { pm.expect(pm.response.json()).to.be.an('array'); });"] } }]
-        },
-        {
-          "name": "200 | POSITIVO 5 — Produtos públicos",
-          "auth": { "type": "noauth" },
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/produtos" },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Resposta é uma lista JSON', function () { pm.expect(pm.response.json()).to.be.an('array'); });"] } }]
-        },
-        {
-          "name": "200 | POSITIVO 6 — Login de cliente",
-          "auth": { "type": "noauth" },
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"email\":\"{{clienteEmail}}\",\"senha\":\"{{clientePassword}}\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/auth/login"
-          },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test('Login retorna token', function () { pm.expect(body.token).to.be.a('string').and.not.empty; });", "if (body.token) pm.environment.set('tokenCliente', body.token);"] } }]
-        },
-        {
-          "name": "200 | POSITIVO 7 — Cliente consulta próprios pedidos",
-          "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenCliente}}", "type": "string" }] },
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/pedidos/meus" },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Resposta é uma lista JSON', function () { pm.expect(pm.response.json()).to.be.an('array'); });"] } }]
-        },
-        {
-          "name": "200 | POSITIVO 8 — Cliente consulta saldo de fidelidade",
-          "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenCliente}}", "type": "string" }] },
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/fidelidade/meu-saldo" },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test('Saldo contém estrutura JSON', function () { pm.expect(body).to.be.an('object'); });"] } }]
-        },
-        {
-          "name": "401 | NEGATIVO 1 — Endpoint administrativo sem token",
-          "auth": { "type": "noauth" },
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/usuarios" }
-        },
-        {
-          "name": "403 | NEGATIVO 2 — Cliente tenta consultar recurso administrativo",
-          "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenCliente}}", "type": "string" }] },
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/unidades" }
-        },
-        {
-          "name": "400 | NEGATIVO 3 — CEP inválido não cadastra endereço",
-          "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenCliente}}", "type": "string" }] },
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"apelido\":\"Teste inválido\",\"cep\":\"1234567\",\"logradouro\":\"Rua fictícia\",\"numero\":\"1\",\"bairro\":\"Centro\",\"cidade\":\"Salvador\",\"estado\":\"BA\"}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/enderecos"
-          },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test('Validação retorna estrutura de erro HTTP 400', function () { pm.expect(body.status).to.eql(400); pm.expect(body.message).to.be.a('string').and.not.empty; });"] } }]
-        },
-        {
-          "name": "422 | NEGATIVO 4 — Pedido delivery sem endereço",
-          "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenCliente}}", "type": "string" }] },
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"unidadeId\":{{unidadeId}},\"canalPedido\":\"APP\",\"modalidadeAtendimento\":\"DELIVERY\",\"valorDesconto\":0,\"itens\":[{\"produtoId\":{{produtoId}},\"quantidade\":1}]}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/v1/pedidos",
-            "description": "Requer unidade e produto válidos no ambiente; o serviço deve rejeitar antes de persistir/reservar estoque."
-          },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test('Regra de delivery retorna estrutura de erro HTTP 422', function () { pm.expect(body.status).to.eql(422); pm.expect(body.message).to.be.a('string').and.not.empty; });"] } }]
-        }
-      ]
+      "key": "perfilIdsJson",
+      "value": "[]"
+    },
+    {
+      "key": "adminEmail",
+      "value": ""
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "clienteEmail",
+      "value": ""
+    },
+    {
+      "key": "clientePassword",
+      "value": ""
+    },
+    {
+      "key": "gerenteEmail",
+      "value": ""
+    },
+    {
+      "key": "gerentePassword",
+      "value": ""
+    },
+    {
+      "key": "senhaNovoUsuario",
+      "value": ""
+    },
+    {
+      "key": "json_web_token_0ju5",
+      "secret": true
     }
   ]
 }

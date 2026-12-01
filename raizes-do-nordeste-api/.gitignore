@@ -1,8 +1,33 @@
-# Local environment secrets
-.env
+# Local environment, credentials, and tokens
+.env*
+!.env.example
+/credentials/
+/secrets/
+credentials.*
+secrets.*
+*credentials*.json
+*secrets*.json
+token.*
+tokens.*
+*.token
+*.tokens
+*.jwt
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.bak
+*.orig
+~*
 
 # Maven build output
 target/
+*.class
 
 # IDE configuration
 .idea/
